@@ -1,0 +1,18 @@
+name: Validar
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node dicionario.mjs validar
+      - name: Aplicar na interface publicada no npm
+        run: |
+          npm pack n8n-editor-ui@3.6.6 --silent
+          tar xzf n8n-editor-ui-3.6.6.tgz
+          node aplicar.mjs package/dist
+          for f in package/dist/assets/app-*.js; do cp "$f" /tmp/app.mjs; node --check /tmp/app.mjs; done
